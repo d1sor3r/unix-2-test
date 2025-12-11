@@ -1,9 +1,20 @@
-FROM alpine:latest
+FROM debian:12-slim
 
-RUN apk add --no-cache bash coreutils util-linux
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    coreutils \
+    util-linux \
+    ca-certificates \
+    wget \
+    xz-utils \
+    gnupg \
+    && rm -rf /var/lib/apt/lists/*
 
-COPY file_worker.sh /usr/local/bin/file_worker.sh
+WORKDIR /opt/app
 
-RUN chmod +x /usr/local/bin/file_worker.sh
+COPY file_worker.sh /opt/app/file_worker.sh
+RUN chmod +x /opt/app/file_worker.sh
 
-CMD ["/usr/local/bin/file_worker.sh"]
+VOLUME ["/shared"]
+
+ENTRYPOINT ["/opt/app/file_worker.sh"]
